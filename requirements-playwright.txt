@@ -1,0 +1,5 @@
+# Optional - only needed if USE_PLAYWRIGHT_FALLBACK=true in .env.
+# Kept separate from requirements.txt so the default install stays small and
+# fast on a Raspberry Pi. After installing this, also run:
+#   playwright install chromium --with-deps
+playwright>=1.49

@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html {
+    /* = Seitenhintergrund (und theme-color): lässt iOS unten eine Lücke, fällt sie nicht auf. */
+    background-color: #f7f3f8;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html,
+  body {
+    /* Nichts darf breiter als der Bildschirm werden (sonst muss man am Handy zoomen). */
+    overflow: hidden;
+    max-width: 100%;
+    height: 100%;
+    /* Kein "Gummiband"-Ziehen der ganzen Seite (dabei rutschte die untere Leiste mit). */
+    overscroll-behavior: none;
+  }
+  /* 06.12.: iOS-26-Fehler bei der installierten App (black-translucent + viewport-fit=cover):
+     100% / 100dvh sind dort um ~60 px zu kurz (dort, wo im Browser die Suchleiste wäre) -> Streifen unten.
+     Nur 100lvh ist die volle Bildschirmhöhe; wird das Dokument so hoch, vergrößert iOS die Ansicht selbst.
+     Nur in der installierten App, im Safari-Tab bleibt alles wie bisher. (WebKit-Bug 301108) */
+  @media (display-mode: standalone) {
+    html {
+      height: 100lvh;
+      min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+    }
+    .app-shell {
+      bottom: auto;
+      height: 100lvh;
+    }
+  }
+  body {
+    @apply antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img,
+  video,
+  svg,
+  canvas {
+    max-width: 100%;
+  }
+  img,
+  video {
+    height: auto;
+  }
+  ::selection {
+    @apply bg-accent/30;
+  }
+  input,
+  select,
+  textarea {
+    @apply bg-panel-raised border border-line rounded-xl px-3 py-2 text-base md:text-sm text-ink-primary placeholder:text-ink-muted;
+    @apply focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent;
+    max-width: 100%;
+  }
+  /* Handy: Eingabefelder mit mind. 16px Schrift, sonst zoomt iPhone/Safari beim Antippen hinein. */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Waagrecht wischbare Leiste: nur seitwärts, kein Hoch/Runter-Wackeln, keine Scrollleiste. */
+  .scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* 07.12.: helles "Liquid Glass" (iOS 26): milchig-weißes Glas mit Unschärfe, feine helle Kante,
+     weicher Magenta-Schatten. Hinter allem liegen weiche Magenta-/Lila-Farbwolken (.app-backdrop),
+     damit das Glas überhaupt sichtbar wird. */
+  .app-backdrop {
+    background-color: #f7f3f8;
+    background-image:
+      radial-gradient(60rem 40rem at 105% -10%, rgba(214, 25, 138, 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at -15% 30%, rgba(160, 70, 230, 0.10), transparent 60%),
+      radial-gradient(46rem 34rem at 60% 115%, rgba(255, 120, 190, 0.14), transparent 60%);
+  }
+  .glass-bar {
+    /* Ganz oben (hinter Uhrzeit/Akku des iPhones) leicht Magenta, damit die weiße Statusleiste lesbar bleibt. */
+    background:
+      linear-gradient(180deg, rgba(150, 18, 100, 0.55) 0, rgba(150, 18, 100, 0) env(safe-area-inset-top, 0px)),
+      rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 1px solid rgba(214, 25, 138, 0.1);
+    box-shadow: 0 6px 24px -12px rgba(120, 30, 90, 0.25);
+  }
+  .glass-pill {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.6));
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(214, 25, 138, 0.06),
+      0 12px 34px -8px rgba(120, 30, 90, 0.28);
+  }
+  .glass-tab-active {
+    background: linear-gradient(180deg, rgba(214, 25, 138, 0.14), rgba(214, 25, 138, 0.08));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(214, 25, 138, 0.12);
+  }
+  .glass-sheet {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    border-right: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 10px 0 40px rgba(120, 30, 90, 0.2);
+  }
+  .glass-side {
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-right: 1px solid rgba(214, 25, 138, 0.08);
+  }
+  .glass-btn {
+    @apply inline-flex items-center justify-center rounded-full text-ink-primary;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(214, 25, 138, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 2px 8px -4px rgba(120, 30, 90, 0.25);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent-hover;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -8px rgba(214, 25, 138, 0.6);
+  }
+  .btn-secondary {
+    @apply btn bg-white/70 text-ink-primary border border-line hover:border-accent/40 hover:text-accent;
+  }
+  .btn-danger {
+    @apply btn bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20;
+  }
+  .card {
+    @apply border rounded-2xl shadow-card;
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
+  .label {
+    @apply block text-xs font-medium text-ink-secondary mb-1.5;
+  }
+}
